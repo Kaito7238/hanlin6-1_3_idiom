@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《生活好藝術》⚔️ 成語打怪大冒險</title>
+  <style>
+    /* =========================================================
+       1. 設計系統與深色奇幻冒險主題變數（零外部相依性）
+       ========================================================= */
+    :root {
+      --bg-dark: #0f172a;
+      --bg-deeper: #090e1a;
+      --panel-bg: #1e293b;
+      --panel-border: #334155;
+      --card-light: #f8fafc;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dark: #0f172a;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --crimson: #ef4444;
+      --crimson-dark: #b91c1c;
+      --sky: #38bdf8;
+      --purple: #a855f7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-lg: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+      --font-sans: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      --font-serif: 'DFKai-SB', 'BiauKai', 'Noto Serif TC', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       2. 頂部頁首導覽列
+       ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-header {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      background: rgba(51, 65, 85, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .btn-header:hover {
+      background: rgba(71, 85, 105, 0.95);
+    }
+
+    .btn-header.btn-glossary {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .btn-header.btn-glossary.locked {
+      background: #334155;
+      color: #94a3b8;
+      border-color: #475569;
+    }
+
+    /* =========================================================
+       3. 主容器與畫面切換
+       ========================================================= */
+    .main-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      flex: 1;
+    }
+
+    /* 系統提示條 (Toast) */
+    .toast-box {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 2000;
+      background: #1e293b;
+      color: #fde68a;
+      border: 2px solid #f59e0b;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       4. 開始畫面 (Start Screen)
+       ========================================================= */
+    .hero-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 4.5vw, 2.4rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde68a, #f59e0b, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.25;
+    }
+
+    .hero-desc {
+      margin: 0 auto 20px;
+      max-width: 620px;
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .hero-stats-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hero-pill {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: left;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 12px 26px rgba(245, 158, 11, 0.2);
+    }
+
+    .mode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mode-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .mode-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .mode-card.m-emerald .mode-tag {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .mode-card.m-amber .mode-tag {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .mode-card.m-crimson .mode-tag {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .mode-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 4px 0 6px;
+    }
+
+    .mode-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .mode-cta {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================
+       5. 戰鬥畫面 (Battle Screen)
+       ========================================================= */
+    .battle-hud {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hearts-box {
+      font-size: 1.35rem;
+      letter-spacing: 3px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .hud-pill b {
+      color: var(--gold-light);
+      font-size: 1rem;
+    }
+
+    .ult-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ult-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .ult-track {
+      width: 96px;
+      height: 12px;
+      background: #0f172a;
+      border-radius: 999px;
+      border: 1px solid #475569;
+      overflow: hidden;
+    }
+
+    .ult-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #facc15);
+      transition: width 0.3s ease;
+    }
+
+    .ult-ready-badge {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #0f172a;
+      background: #fde047;
+      padding: 2px 8px;
+      border-radius: 999px;
+      animation: pulse-glow 1s infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      from { box-shadow: 0 0 4px #fde047; }
+      to { box-shadow: 0 0 14px #f59e0b; }
+    }
+
+    /* 怪物舞台區 */
+    .monster-arena {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #273449 0%, #111827 85%);
+      border: 2px solid #334155;
+      border-radius: 24px;
+      padding: 20px 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .monster-header {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .monster-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .monster-lv {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+    }
+
+    .monster-hp-text {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fca5a5;
+    }
+
+    .hp-track {
+      width: 100%;
+      max-width: 460px;
+      height: 15px;
+      background: #090e1a;
+      border-radius: 999px;
+      border: 1px solid #475569;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #dc2626, #f97316);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .monster-stage-box {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .monster-svg-wrap {
+      width: 136px;
+      height: 136px;
+      animation: float-idle 2.8s ease-in-out infinite;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    @keyframes float-idle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .monster-hit {
+      animation: hit-shake 0.42s ease-in-out !important;
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.9)) brightness(1.35);
+    }
+
+    @keyframes hit-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-14px) rotate(-6deg); }
+      40% { transform: translateX(14px) rotate(6deg); }
+      60% { transform: translateX(-10px) rotate(-4deg); }
+      80% { transform: translateX(10px) rotate(4deg); }
+    }
+
+    .monster-defeat {
+      opacity: 0;
+      transform: scale(0.35) rotate(18deg);
+    }
+
+    /* 浮動傷害數字 */
+    .dmg-float {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 3px 0 #991b1b, 0 0 14px rgba(239, 68, 68, 0.9);
+      pointer-events: none;
+      z-index: 20;
+      white-space: nowrap;
+      animation: dmg-rise 0.95s ease-out forwards;
+    }
+
+    .dmg-float.ult {
+      font-size: 2.15rem;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #b45309, 0 0 22px #f59e0b;
+    }
+
+    @keyframes dmg-rise {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+    }
+
+    /* 必殺技全螢幕閃光 */
+    .ult-screen-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, rgba(234, 88, 12, 0.35) 60%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: ult-flash-anim 0.95s ease-out forwards;
+    }
+
+    .ult-banner-text {
+      font-size: clamp(1.7rem, 5vw, 2.8rem);
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, #d97706, #dc2626, #d97706);
+      padding: 14px 32px;
+      border-radius: 20px;
+      border: 3px solid #fef08a;
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.85);
+    }
+
+    @keyframes ult-flash-anim {
+      0% { opacity: 0; transform: scale(0.88); }
+      25% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(1.12); }
+    }
+
+    /* 題目與選項明亮卡片 */
+    .question-card {
+      background: var(--card-light);
+      color: var(--text-dark);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-lg);
+      border: 3px solid #cbd5e1;
+    }
+
+    .q-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .q-type-badge.type-meaning {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+    .q-type-badge.type-context {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .q-text {
+      font-size: clamp(1.12rem, 3vw, 1.38rem);
+      font-weight: 800;
+      line-height: 1.65;
+      color: #0f172a;
+      margin: 0 0 20px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opt-btn {
+      background: #ffffff;
+      color: #1e293b;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px 14px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-family: var(--font-serif);
+      letter-spacing: 2px;
+      box-shadow: 0 4px 0 #cbd5e1;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 0 #f59e0b;
+      transform: translateY(-2px);
+    }
+
+    .opt-btn.opt-correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      box-shadow: 0 4px 0 #16a34a !important;
+    }
+
+    .opt-btn.opt-wrong {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+      box-shadow: 0 4px 0 #dc2626 !important;
+    }
+
+    /* 答題解析區 */
+    .feedback-panel {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 2px solid transparent;
+    }
+
+    .feedback-panel.fb-ok {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    .feedback-panel.fb-err {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+
+    .fb-content {
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .fb-content b {
+      font-size: 1.05rem;
+    }
+
+    .btn-next {
+      padding: 12px 24px;
+      border-radius: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+      flex-shrink: 0;
+    }
+
+    .btn-next:hover {
+      background: #1e293b;
+    }
+
+    /* =========================================================
+       6. 結算畫面 (Result Screen)
+       ========================================================= */
+    .result-card {
+      background: linear-gradient(155deg, #1e293b, #0f172a);
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      border-radius: 26px;
+      padding: 30px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .res-trophy {
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }
+
+    .res-rank {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .res-title {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #fde68a;
+    }
+
+    .res-sub {
+      color: #cbd5e1;
+      margin: 0 0 22px;
+      font-size: 0.96rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px 10px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .stat-val.gold { color: #fbbf24; }
+    .stat-val.green { color: #34d399; }
+    .stat-val.sky { color: #38bdf8; }
+    .stat-val.purple { color: #c084fc; }
+
+    /* 錯題檢討清單 */
+    .wrong-review-box {
+      text-align: left;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 0 auto 24px;
+      max-width: 760px;
+      border: 2px solid #fca5a5;
+    }
+
+    .wrong-review-title {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #b91c1c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wrong-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .wrong-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #ef4444;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .wrong-q {
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .wrong-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+    }
+
+    .tag-yours {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .tag-ans {
+      color: #065f46;
+      background: #d1fae5;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .wrong-meaning {
+      color: #475569;
+      font-size: 0.85rem;
+    }
+
+    .res-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-retry-wrong {
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-secondary {
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      background: #334155;
+      border: 1px solid #475569;
+    }
+
+    /* =========================================================
+       7. 26 個成語圖鑑彈窗 (Glossary Modal - 獨立最高層級)
+       ========================================================= */
+    #glossary-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(9, 14, 26, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .glossary-dialog {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      border-radius: 24px;
+      border: 3px solid #f59e0b;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .glossary-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .glossary-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .glossary-header p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .btn-close-modal {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .glossary-search-bar {
+      padding: 12px 18px;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .glossary-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #fcd34d;
+      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+
+    .glossary-input:focus {
+      border-color: #d97706;
+    }
+
+    .glossary-count {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #92400e;
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .glossary-grid {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .g-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .g-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .g-word-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .g-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #0f172a;
+      color: #fde68a;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .g-word {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .g-tip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #be123c;
+      background: #ffe4e6;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .g-meaning {
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .g-example {
+      font-size: 0.84rem;
+      color: #475569;
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .g-example b {
+      color: #0f172a;
+      text-decoration: underline;
+      text-decoration-color: #f59e0b;
+      text-decoration-thickness: 2px;
+    }
+
+    /* 慶祝紙花 */
+    @keyframes confetti-fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 10px;
+      height: 14px;
+      z-index: 2500;
+      pointer-events: none;
+      animation: confetti-fall 2.8s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部頁首 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="brand-btn" onclick="goHomeFromHeader()" title="返回開始畫面">
+        <div class="brand-icon">⚔️</div>
+        <div>
+          <div class="brand-title">《生活好藝術》成語打怪大冒險</div>
+          <div class="brand-sub">情境與解釋攻防戰・26 詞 52 題完整題庫</div>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <button id="btn-header-glossary" class="btn-header btn-glossary" onclick="handleGlossaryClick()">
+          📖 成語圖鑑
+        </button>
+        <button id="btn-sound" class="btn-header" onclick="toggleSound()" title="切換音效">
+          🔊 音效開
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 系統提示 Toast -->
+  <div id="toast-box" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- 主內容區 -->
+  <main class="main-container">
+
+    <!-- =====================================================
+         畫面 1：開始畫面（選擇挑戰長度）
+         ===================================================== -->
+    <section id="screen-start">
+      <div class="hero-card">
+        <div class="hero-badge">⚔️ 情境與解釋攻防戰・獨立離線版</div>
+        <h1 class="hero-title">拿起成語之劍，擊退 6 大奇幻怪物！</h1>
+        <p class="hero-desc">
+          收錄《生活好藝術》全部 26 個重點成語，打造 52 道「詞義解釋」與「生活情境挖空」精選試題，並內建易混淆成語干擾選項。連續答對 3 題即可集滿能量，施放「🌟 破邪必殺技」！
+        </p>
+        <div class="hero-stats-row">
+          <span class="hero-pill">📚 26 個核心成語</span>
+          <span class="hero-pill">📝 52 道雙題型題庫</span>
+          <span class="hero-pill">👾 6 種原創奇幻怪物</span>
+          <span class="hero-pill">🔁 支援錯題再戰</span>
+        </div>
+        <button class="btn-header btn-glossary" style="padding: 10px 20px; font-size: 0.95rem;" onclick="openGlossaryModal()">
+          📖 戰前預習：開啟 26 個成語圖鑑
+        </button>
+      </div>
+
+      <div class="mode-grid">
+        <!-- 1. 快速突襲 -->
+        <button class="mode-card" onclick="startGame('quick')">
+          <div>
+            <div class="mode-top">
+              <span class="mode-icon">⚡</span>
+              <span class="mode-tag">10 題・約 3 分鐘</span>
+            </div>
+            <h2 class="mode-title">快速突襲</h2>
+            <p class="mode-desc">從 52 道題庫中隨機抽取 10 題，適合課堂暖身或下課前快速小測驗。</p>
+          </div>
+          <div class="mode-cta">開始挑戰 →</div>
+        </button>
+
+        <!-- 2. 26 詞全制霸 -->
+        <button class="mode-card m-emerald" onclick="startGame('all26')">
+          <div>
+            <div class="mode-top">
+              <span class="mode-icon">🛡️</span>
+              <span class="mode-tag">26 題・全範圍必考</span>
+            </div>
+            <h2 class="mode-title">26 詞全制霸</h2>
+            <p class="mode-desc">確保 26 個成語每詞精準出現 1 題（隨機解釋或情境），一次完整檢核全單元！</p>
+          </div>
+          <div class="mode-cta">開始挑戰 →</div>
+        </button>
+
+        <!-- 3. 52 題終極試煉 -->
+        <button class="mode-card m-amber" onclick="startGame('all52')">
+          <div>
+            <div class="mode-top">
+              <span class="mode-icon">🔥</span>
+              <span class="mode-tag">52 題・魔王級完整</span>
+            </div>
+            <h2 class="mode-title">52 題終極試煉</h2>
+            <p class="mode-desc">完整挑戰 26 題詞義解釋＋26 題生活情境挖空，考前終極大複習！</p>
+          </div>
+          <div class="mode-cta">開始挑戰 →</div>
+        </button>
+
+        <!-- 4. 無盡生存模式 -->
+        <button class="mode-card m-crimson" onclick="startGame('endless')">
+          <div>
+            <div class="mode-top">
+              <span class="mode-icon">💀</span>
+              <span class="mode-tag">無上限・極限生存</span>
+            </div>
+            <h2 class="mode-title">無盡生存模式</h2>
+            <p class="mode-desc">題庫無限隨機循環，直到 3 顆愛心歸零為止！挑戰最高連擊與擊敗怪物紀錄。</p>
+          </div>
+          <div class="mode-cta">開始挑戰 →</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         畫面 2：戰鬥畫面
+         ===================================================== -->
+    <section id="screen-battle" class="hidden">
+      <!-- 玩家狀態列 HUD -->
+      <div class="battle-hud">
+        <div class="hud-group">
+          <div id="hud-hearts" class="hearts-box" aria-label="剩餘生命值">❤️❤️❤️</div>
+          <div class="hud-pill">進度：<b id="hud-progress">1 / 10</b></div>
+          <div class="hud-pill">分數：<b id="hud-score">0</b></div>
+          <div class="hud-pill">連擊：<b id="hud-combo">0</b></div>
+        </div>
+
+        <div class="ult-wrap">
+          <span class="ult-label">必殺能量</span>
+          <div class="ult-track">
+            <div id="hud-ult-fill" class="ult-fill"></div>
+          </div>
+          <span id="hud-ult-badge" class="ult-ready-badge hidden">🌟 READY!</span>
+        </div>
+      </div>
+
+      <!-- 怪物展示舞台 -->
+      <div class="monster-arena">
+        <div class="monster-header">
+          <div class="monster-name">
+            <span id="monster-name-text">墨水史萊姆</span>
+            <span id="monster-lv-badge" class="monster-lv">Lv.1</span>
+          </div>
+          <span id="monster-hp-text" class="monster-hp-text">HP 200 / 200</span>
+        </div>
+        <div class="hp-track">
+          <div id="monster-hp-fill" class="hp-fill"></div>
+        </div>
+
+        <div id="monster-stage-box" class="monster-stage-box">
+          <div id="monster-svg-wrap" class="monster-svg-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 題目與四選一作答卡片 -->
+      <div class="question-card">
+        <div id="q-type-badge" class="q-type-badge type-meaning">📖 詞義解釋</div>
+        <p id="q-text" class="q-text">題目載入中...</p>
+
+        <div id="options-grid" class="options-grid"></div>
+
+        <!-- 答題解析與下一題按鈕 -->
+        <div id="feedback-panel" class="feedback-panel hidden">
+          <div id="fb-content" class="fb-content"></div>
+          <button id="btn-next-q" class="btn-next" onclick="nextQuestion()">下一題 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         畫面 3：結算與錯題檢討畫面
+         ===================================================== -->
+    <section id="screen-result" class="hidden">
+      <div class="result-card">
+        <div id="res-trophy" class="res-trophy">🏆</div>
+        <div id="res-rank" class="res-rank">成語大宗師</div>
+        <h2 id="res-title" class="res-title">冒險圓滿通關！</h2>
+        <p id="res-sub" class="res-sub">你的成語實力無懈可擊！</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">總得分</div>
+            <div id="stat-score" class="stat-val gold">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">答對／正確率</div>
+            <div id="stat-acc" class="stat-val green">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">最高連擊</div>
+            <div id="stat-combo" class="stat-val sky">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">擊敗怪物數</div>
+            <div id="stat-kills" class="stat-val purple">0</div>
+          </div>
+        </div>
+
+        <!-- 錯題檢討清單 -->
+        <div id="wrong-review-box" class="wrong-review-box hidden">
+          <div class="wrong-review-title">
+            <span>📝 錯題檢討清單</span>
+            <span id="wrong-count-tag" style="font-size: 0.84rem; color: #64748b;">共 0 題</span>
+          </div>
+          <div id="wrong-list" class="wrong-list"></div>
+        </div>
+
+        <div class="res-actions">
+          <button id="btn-retry-wrong" class="btn-retry-wrong hidden" onclick="startWrongRetry()">
+            🔁 針對錯題再戰
+          </button>
+          <button class="btn-primary" onclick="restartCurrentMode()">
+            ⚔️ 再挑戰一次
+          </button>
+          <button class="btn-secondary" onclick="showStartScreen()">
+            🏠 切換關卡長度
+          </button>
+          <button class="btn-header btn-glossary" style="padding: 13px 20px; font-size: 0.98rem;" onclick="openGlossaryModal()">
+            📖 查看成語圖鑑
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       26 個成語圖鑑彈窗（獨立置於 body 最外層，z-index: 9999）
+       ========================================================= -->
+  <div id="glossary-modal" class="hidden" onclick="if (event.target === this) closeGlossaryModal()">
+    <div class="glossary-dialog" onclick="event.stopPropagation()">
+      <div class="glossary-header">
+        <div>
+          <h2>📖 《生活好藝術》26 個成語圖鑑</h2>
+          <p>收錄全部 26 詞完整解釋、生活例句與易錯字／易混淆提醒</p>
+        </div>
+        <button class="btn-close-modal" onclick="closeGlossaryModal()" aria-label="關閉圖鑑">✕</button>
+      </div>
+
+      <div class="glossary-search-bar">
+        <input id="glossary-search" class="glossary-input" type="text" placeholder="🔍 搜尋成語、解釋或關鍵字（例如：馬、累、名）..." oninput="renderGlossary(this.value)" />
+        <span id="glossary-count" class="glossary-count">顯示 26 / 26 詞</span>
+      </div>
+
+      <div id="glossary-grid" class="glossary-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================
+     * 1. 26 個核心成語資料（自動展開為 52 道雙題型題庫）
+     *    - meaning：精準釋義，避免直接洩漏成語原字
+     *    - context：貼近國小高年級生活的生動挖空造句
+     *    - confuse：優先放入四選一的易混淆干擾成語
+     * =========================================================
+     */
+    const IDIOMS = [
+      {
+        word: '雕蟲小技',
+        meaning: '比喻微不足道的本領或手藝（多用於自謙）。',
+        context: '他謙虛地笑著說：「我這點摺紙手藝只是＿＿＿＿，跟大師的作品完全不能比。」',
+        tip: '勿寫作「雕蟲小計」；易與「跳梁小丑」混淆',
+        confuse: ['跳梁小丑', '坐井觀天', '甘拜下風']
+      },
+      {
+        word: '青梅竹馬',
+        meaning: '形容男女兒童時期天真無邪、在一起玩耍的親密感情。',
+        context: '小杰和小敏從幼稚園就住在隔壁，每天一起上下學，是感情深厚的＿＿＿＿。',
+        tip: '勿寫作「青梅竹螞」；易與「指鹿為馬」混淆',
+        confuse: ['指鹿為馬', '花團錦簇', '咫尺天涯']
+      },
+      {
+        word: '指鹿為馬',
+        meaning: '比喻故意顛倒黑白、混淆是非。',
+        context: '明明是他先動手推人，卻在老師面前反咬別人一口，簡直是＿＿＿＿！',
+        tip: '勿寫作「指鹿唯馬」；易與「青梅竹馬」混淆',
+        confuse: ['青梅竹馬', '名不副實', '跳梁小丑']
+      },
+      {
+        word: '竭澤而漁',
+        meaning: '比喻只顧眼前利益，不留餘地、不做長遠打算。',
+        context: '如果為了賺快錢而過度濫伐森林，無異於＿＿＿＿，最後只會破壞生態、自食惡果。',
+        tip: '勿寫作「竭澤而魚」（漁＝捕魚）',
+        confuse: ['坐井觀天', '挖空心思', '心浮氣躁']
+      },
+      {
+        word: '銅牆鐵壁',
+        meaning: '比喻防禦十分堅固，無法摧毀或攻破。',
+        context: '我們班的躲避球防守陣型滴水不漏，宛如＿＿＿＿般讓對手完全找不到空隙。',
+        tip: '勿寫作「銅牆鐵碧」',
+        confuse: ['花團錦簇', '名副其實', '達官顯要']
+      },
+      {
+        word: '衣錦還鄉',
+        meaning: '形容富貴榮耀後回到故土。',
+        context: '這位音樂家在國際大賽奪冠後，帶著滿滿的榮耀＿＿＿＿，受到全村熱烈歡迎。',
+        tip: '勿寫作「衣錦還香」；易與「達官顯要、花團錦簇」混淆',
+        confuse: ['達官顯要', '花團錦簇', '不虛此行']
+      },
+      {
+        word: '花團錦簇',
+        meaning: '形容五彩繽紛、十分華麗盛大的景象。',
+        context: '春天一到，植物園裡百花齊放，整個園區呈現一片＿＿＿＿的絕美景象。',
+        tip: '勿寫作「花團緊簇」；易與「衣錦還鄉」混淆',
+        confuse: ['衣錦還鄉', '銅牆鐵壁', '不虛此行']
+      },
+      {
+        word: '恍然大悟',
+        meaning: '形容忽然完全明白過來。',
+        context: '聽完老師用積木示範這道幾何題後，我原本卡住的思緒瞬間打通，這才＿＿＿＿。',
+        tip: '勿寫作「恍然大誤」',
+        confuse: ['廬山真面目', '挖空心思', '頭昏腦脹']
+      },
+      {
+        word: '名副其實',
+        meaning: '稱號或聲譽與本來的狀況完全相符合。',
+        context: '這家老字號麵店用料實在、湯頭鮮美，果然是＿＿＿＿的排隊美食名店！',
+        tip: '勿寫作「名符其實」；注意與「名不副實」正反義',
+        confuse: ['名不副實', '不虛此行', '甘拜下風']
+      },
+      {
+        word: '浪漫不羈',
+        meaning: '形容個性豪放灑脫，無拘無束。',
+        context: '這位街頭畫家作風＿＿＿＿，總愛背著畫板到處旅行寫生，從不被規則綁住。',
+        tip: '勿寫作「浪漫不基」（羈＝拘束）',
+        confuse: ['心浮氣躁', '名副其實', '達官顯要']
+      },
+      {
+        word: '心浮氣躁',
+        meaning: '形容情緒動盪、急切，無法靜下來。',
+        context: '段考前越是＿＿＿＿，越容易看錯題目、粗心失分，應該深呼吸穩住心情。',
+        tip: '勿寫作「心浮氣燥」；易與「挖空心思、頭昏腦脹」混淆',
+        confuse: ['挖空心思', '頭昏腦脹', '筋疲力盡']
+      },
+      {
+        word: '吉人天相',
+        meaning: '善良品德高尚者，總能得到上蒼保佑而化險為夷。',
+        context: '他平日熱心助人，這次在山路遇到落石居然毫髮無傷，真是＿＿＿＿。',
+        tip: '勿寫作「吉人天像」（相＝保佑、輔助）',
+        confuse: ['不虛此行', '名副其實', '恍然大悟']
+      },
+      {
+        word: '齜牙咧嘴',
+        meaning: '形容兇狠猙獰，或疼痛難忍的表情。',
+        context: '弟弟不小心踢到桌腳，痛得抱著腳趾、整張臉＿＿＿＿，眼淚差點掉下來。',
+        tip: '勿寫作「齜牙列嘴」；易與「河東獅吼」混淆',
+        confuse: ['河東獅吼', '頭昏腦脹', '筋疲力盡']
+      },
+      {
+        word: '名不副實',
+        meaning: '徒有虛假稱號，外在聲譽與內在水準落差很大。',
+        context: '這間飯店號稱五星級，房間卻又髒又吵，根本是＿＿＿＿，讓人好失望。',
+        tip: '勿寫作「名不符實」；注意與「名副其實」正反義',
+        confuse: ['名副其實', '指鹿為馬', '跳梁小丑']
+      },
+      {
+        word: '頭昏腦脹',
+        meaning: '形容神智迷糊、思緒混亂發暈。',
+        context: '連續看了三個小時密密麻麻的文字資料，他覺得＿＿＿＿，決定起身望遠休息一下。',
+        tip: '勿寫作「頭昏腦漲」；易與「筋疲力盡」混淆',
+        confuse: ['筋疲力盡', '心浮氣躁', '挖空心思']
+      },
+      {
+        word: '筋疲力盡',
+        meaning: '形容非常勞累，全身能量都耗光了。',
+        context: '剛跑完運動會大隊接力又接著參加拔河比賽，大家全都累得＿＿＿＿、癱坐在草地上。',
+        tip: '勿寫作「金疲力盡」；易與「頭昏腦脹」混淆',
+        confuse: ['頭昏腦脹', '心浮氣躁', '甘拜下風']
+      },
+      {
+        word: '不虛此行',
+        meaning: '沒有白跑這一趟，表示收穫滿滿、令人滿意。',
+        context: '這趟故宮博物院校外教學讓我們大開眼界，同學們都直呼＿＿＿＿！',
+        tip: '勿寫作「不需此行」',
+        confuse: ['衣錦還鄉', '名副其實', '花團錦簇']
+      },
+      {
+        word: '達官顯要',
+        meaning: '身分地位極為尊貴的權貴人物。',
+        context: '這場國家級慈善音樂會冠蓋雲集，邀請了許多政商界的＿＿＿＿蒞臨欣賞。',
+        tip: '勿寫作「達官顯耀」；易與「衣錦還鄉」混淆',
+        confuse: ['衣錦還鄉', '花團錦簇', '引經據典']
+      },
+      {
+        word: '挖空心思',
+        meaning: '形容費盡腦筋、絞盡腦汁去琢磨。',
+        context: '為了設計出全校最受歡迎的園遊會關卡，這組同學＿＿＿＿想出了好幾個創意點子。',
+        tip: '勿寫作「挖空心絲」；易與「心浮氣躁」混淆',
+        confuse: ['心浮氣躁', '引經據典', '頭昏腦脹']
+      },
+      {
+        word: '廬山真面目',
+        meaning: '比喻事物原本的樣貌與實情。',
+        context: '經過小偵探抽絲剝繭地追查線索，這起校園失蹤案終於揭開了＿＿＿＿。',
+        tip: '勿寫作「盧山真面目」（廬有广部）',
+        confuse: ['恍然大悟', '名副其實', '咫尺天涯']
+      },
+      {
+        word: '咫尺天涯',
+        meaning: '距離雖近，卻像遠在極遠處一樣難以相見。',
+        context: '兩人雖然住在同一棟社區大樓，卻因為作息完全不同而很少碰面，宛如＿＿＿＿。',
+        tip: '勿寫作「咫尺天崖」；易與「坐井觀天」混淆',
+        confuse: ['坐井觀天', '青梅竹馬', '廬山真面目']
+      },
+      {
+        word: '引經據典',
+        meaning: '摘錄古書或聖賢著作，作為說話與寫文章的佐證。',
+        context: '他在班級辯論比賽中＿＿＿＿，每個論點都講得頭頭是道，非常有說服力。',
+        tip: '勿寫作「引經據點」',
+        confuse: ['挖空心思', '恍然大悟', '達官顯要']
+      },
+      {
+        word: '河東獅吼',
+        meaning: '比喻妻子非常兇悍，或形容女性大聲發怒咆哮。',
+        context: '爸爸忘記收衣服又把客廳弄得一團亂，果然立刻引來媽媽一陣＿＿＿＿。',
+        tip: '勿寫作「河東獅厚」；易與「齜牙咧嘴」混淆',
+        confuse: ['齜牙咧嘴', '心浮氣躁', '跳梁小丑']
+      },
+      {
+        word: '跳梁小丑',
+        meaning: '比喻微不足道卻喜歡胡作非為、炫耀搗亂的壞人。',
+        context: '那些愛在網路上匿名造謠生事的＿＿＿＿，最後一定會被大家看穿真面目。',
+        tip: '勿寫作「跳梁少丑」；易與「雕蟲小技」混淆',
+        confuse: ['雕蟲小技', '指鹿為馬', '名不副實']
+      },
+      {
+        word: '甘拜下風',
+        meaning: '真心佩服別人，自認不如而情願認輸。',
+        context: '見識到對手精湛的圍棋布局與冷靜判斷後，我心服口服地向他＿＿＿＿。',
+        tip: '勿寫作「甘拜下封」',
+        confuse: ['名副其實', '雕蟲小技', '筋疲力盡']
+      },
+      {
+        word: '坐井觀天',
+        meaning: '比喻眼界狹小，見識短淺。',
+        context: '我們平時應該多閱讀、多觀察世界，才不會變成＿＿＿＿、孤陋寡聞的青蛙。',
+        tip: '勿寫作「坐井觀添」；易與「咫尺天涯」混淆',
+        confuse: ['咫尺天涯', '竭澤而漁', '雕蟲小技']
+      }
+    ];
+
+    /**
+     * =========================================================
+     * 2. 6 種原創內嵌 SVG 怪物資料
+     * =========================================================
+     */
+    const MONSTERS = [
+      {
+        name: '墨水史萊姆',
+        maxHp: 200,
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <defs>
+            <linearGradient id="g-slime" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+          <path d="M18,86 C18,38 38,20 60,20 C82,20 102,38 102,86 C102,104 86,110 60,110 C34,110 18,104 18,86 Z" fill="url(#g-slime)" stroke="#93c5fd" stroke-width="3"/>
+          <ellipse cx="40" cy="44" rx="9" ry="5" fill="#e0f2fe" opacity="0.7" transform="rotate(-25 40 44)"/>
+          <circle cx="43" cy="68" r="8" fill="#0f172a"/><circle cx="45" cy="65" r="3" fill="#fff"/>
+          <circle cx="77" cy="68" r="8" fill="#0f172a"/><circle cx="79" cy="65" r="3" fill="#fff"/>
+          <path d="M48,84 Q60,94 72,84" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        name: '迷霧石像鬼',
+        maxHp: 200,
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <path d="M10,55 L34,42 L30,72 Z" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M110,55 L86,42 L90,72 Z" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+          <polygon points="34,36 44,14 52,36" fill="#64748b"/>
+          <polygon points="86,36 76,14 68,36" fill="#64748b"/>
+          <rect x="28" y="32" width="64" height="68" rx="18" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
+          <polygon points="38,56 54,62 38,68" fill="#fbbf24"/>
+          <polygon points="82,56 66,62 82,68" fill="#fbbf24"/>
+          <path d="M44,82 L52,77 L60,82 L68,77 L76,82" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        name: '混沌書妖',
+        maxHp: 300,
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <rect x="22" y="20" width="76" height="82" rx="10" fill="#7c3aed" stroke="#c4b5fd" stroke-width="3"/>
+          <rect x="30" y="26" width="62" height="70" rx="5" fill="#4c1d95"/>
+          <rect x="22" y="20" width="14" height="82" rx="4" fill="#f59e0b"/>
+          <circle cx="63" cy="54" r="15" fill="#fef08a"/>
+          <circle cx="63" cy="54" r="7" fill="#dc2626"/>
+          <circle cx="66" cy="51" r="2.5" fill="#fff"/>
+          <path d="M44,80 L50,74 L56,82 L63,74 L70,82 L76,74 L82,80" stroke="#fde68a" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        name: '赤焰獅王',
+        maxHp: 300,
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <polygon points="60,8 74,24 96,18 92,40 112,52 96,68 104,90 82,92 72,110 60,96 48,110 38,92 16,90 24,68 8,52 28,40 24,18 46,24" fill="#ea580c" stroke="#fde047" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="30" fill="#fbbf24"/>
+          <circle cx="48" cy="54" r="5.5" fill="#7f1d1d"/><circle cx="49.5" cy="52.5" r="2" fill="#fff"/>
+          <circle cx="72" cy="54" r="5.5" fill="#7f1d1d"/><circle cx="73.5" cy="52.5" r="2" fill="#fff"/>
+          <polygon points="54,64 66,64 60,71" fill="#991b1b"/>
+          <path d="M49,76 Q60,84 71,76" stroke="#7f1d1d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        name: '鋼鐵魔像',
+        maxHp: 300,
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <rect x="20" y="24" width="80" height="74" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="3.5"/>
+          <rect x="30" y="36" width="60" height="22" rx="6" fill="#0f172a"/>
+          <rect x="38" y="42" width="16" height="10" rx="3" fill="#22d3ee"/>
+          <rect x="66" y="42" width="16" height="10" rx="3" fill="#22d3ee"/>
+          <circle cx="60" cy="76" r="11" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>
+          <rect x="10" y="46" width="10" height="26" rx="4" fill="#64748b"/>
+          <rect x="100" y="46" width="10" height="26" rx="4" fill="#64748b"/>
+        </svg>`
+      },
+      {
+        name: '暗影巨龍',
+        maxHp: 400,
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <polygon points="16,34 38,10 46,38" fill="#f59e0b"/>
+          <polygon points="104,34 82,10 74,38" fill="#f59e0b"/>
+          <path d="M22,42 C22,26 40,22 60,22 C80,22 98,26 98,42 L92,88 C90,100 76,108 60,108 C44,108 30,100 28,88 Z" fill="#1e1b4b" stroke="#a855f7" stroke-width="3"/>
+          <polygon points="36,52 54,58 38,64" fill="#ef4444"/>
+          <polygon points="84,52 66,58 82,64" fill="#ef4444"/>
+          <path d="M42,84 L50,76 L60,84 L70,76 L78,84" stroke="#f8fafc" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
+    /**
+     * =========================================================
+     * 3. Web Audio API 合成音效引擎（零外部音檔）
+     * =========================================================
+     */
+    let soundOn = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const makeTone = (freq, start, dur, wave = 'triangle', vol = 0.16) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur);
+      };
+
+      if (type === 'click') {
+        makeTone(540, now, 0.06, 'sine', 0.1);
+      } else if (type === 'correct') {
+        // 揮劍＋答對和弦
+        makeTone(523.25, now, 0.12, 'triangle', 0.16);
+        makeTone(659.25, now + 0.07, 0.14, 'triangle', 0.16);
+        makeTone(783.99, now + 0.14, 0.22, 'triangle', 0.18);
+      } else if (type === 'ult') {
+        // 必殺技爆發
+        [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
+          makeTone(f, now + i * 0.055, 0.26, 'sawtooth', 0.14);
+        });
+      } else if (type === 'wrong') {
+        // 答錯低音
+        makeTone(240, now, 0.16, 'sawtooth', 0.14);
+        makeTone(170, now + 0.12, 0.24, 'sawtooth', 0.14);
+      } else if (type === 'defeat') {
+        // 怪物擊敗
+        makeTone(392, now, 0.1, 'square', 0.12);
+        makeTone(523.25, now + 0.08, 0.12, 'square', 0.12);
+        makeTone(659.25, now + 0.16, 0.24, 'square', 0.14);
+      } else if (type === 'victory') {
+        // 通關勝利號角
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => makeTone(f, now + i * 0.11, 0.35, 'triangle', 0.18));
+      }
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      const btn = document.getElementById('btn-sound');
+      btn.textContent = soundOn ? '🔊 音效開' : '🔇 靜音中';
+      if (soundOn) playSound('click');
+    }
+
+    /**
+     * =========================================================
+     * 4. 題庫產生器（52 題＋智慧干擾項）
+     * =========================================================
+     */
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestion(item, type) {
+      // 優先放入易混淆成對成語作為干擾項
+      const distractors = [];
+      if (item.confuse && item.confuse.length) {
+        for (const c of shuffle(item.confuse)) {
+          if (c !== item.word && !distractors.includes(c) && distractors.length < 2) {
+            distractors.push(c);
+          }
+        }
+      }
+      const pool = shuffle(IDIOMS.map(x => x.word).filter(w => w !== item.word && !distractors.includes(w)));
+      while (distractors.length < 3 && pool.length > 0) {
+        distractors.push(pool.pop());
+      }
+
+      return {
+        type, // 'meaning' | 'context'
+        word: item.word,
+        meaning: item.meaning,
+        prompt: type === 'meaning'
+          ? `請問哪一個成語的意思是：「${item.meaning}」？`
+          : item.context,
+        options: shuffle([item.word, ...distractors])
+      };
+    }
+
+    function buildFull52Bank() {
+      const bank = [];
+      IDIOMS.forEach(item => {
+        bank.push(buildQuestion(item, 'meaning'));
+        bank.push(buildQuestion(item, 'context'));
+      });
+      return shuffle(bank);
+    }
+
+    function generateQuestionsForMode(mode) {
+      if (mode === 'quick') {
+        return buildFull52Bank().slice(0, 10);
+      }
+      if (mode === 'all26') {
+        // 確保 26 個成語各出現 1 題，隨機挑解釋或情境
+        return shuffle(IDIOMS).map(item => {
+          const type = Math.random() < 0.5 ? 'meaning' : 'context';
+          return buildQuestion(item, type);
+        });
+      }
+      if (mode === 'all52') {
+        return buildFull52Bank();
+      }
+      // endless 模式先產生一批 52 題，快用完時自動補充
+      return buildFull52Bank();
+    }
+
+    /**
+     * =========================================================
+     * 5. 遊戲核心狀態與流程控制
+     * =========================================================
+     */
+    const state = {
+      screen: 'start',       // 'start' | 'battle' | 'result'
+      mode: 'quick',         // 'quick' | 'all26' | 'all52' | 'endless' | 'retry'
+      questions: [],
+      qIndex: 0,
+      hearts: 3,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      ultCharge: 0,          // 0..3，滿 3 則下一題答對施放必殺技
+      correctCount: 0,
+      answeredCount: 0,
+      kills: 0,
+      monsterIdx: 0,
+      monsterHp: 200,
+      monsterMaxHp: 200,
+      answered: false,
+      wrongRecords: []       // { questionObj, selected }
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-box');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateGlossaryButtonState() {
+      const btn = document.getElementById('btn-header-glossary');
+      if (state.screen === 'battle') {
+        btn.classList.add('locked');
+        btn.textContent = '🔒 成語圖鑑';
+      } else {
+        btn.classList.remove('locked');
+        btn.textContent = '📖 成語圖鑑';
+      }
+    }
+
+    function handleGlossaryClick() {
+      if (state.screen === 'battle') {
+        playSound('wrong');
+        showToast('🔒 戰鬥中無法偷看圖鑑喔！請先完成本場挑戰！');
+        return;
+      }
+      openGlossaryModal();
+    }
+
+    function goHomeFromHeader() {
+      playSound('click');
+      showStartScreen();
+    }
+
+    function showStartScreen() {
+      state.screen = 'start';
+      document.getElementById('screen-start').classList.remove('hidden');
+      document.getElementById('screen-battle').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      updateGlossaryButtonState();
+    }
+
+    function startGame(mode, customQuestions = null) {
+      playSound('click');
+      state.screen = 'battle';
+      state.mode = mode;
+      state.questions = customQuestions || generateQuestionsForMode(mode);
+      state.qIndex = 0;
+      state.hearts = 3;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.ultCharge = 0;
+      state.correctCount = 0;
+      state.answeredCount = 0;
+      state.kills = 0;
+      state.monsterIdx = 0;
+      state.monsterMaxHp = MONSTERS[0].maxHp;
+      state.monsterHp = MONSTERS[0].maxHp;
+      state.answered = false;
+      state.wrongRecords = [];
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-battle').classList.remove('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      updateGlossaryButtonState();
+
+      renderMonster();
+      renderQuestion();
+    }
+
+    function restartCurrentMode() {
+      if (state.mode === 'retry') {
+        startGame('all26');
+      } else {
+        startGame(state.mode);
+      }
+    }
+
+    function startWrongRetry() {
+      if (!state.wrongRecords.length) return;
+      // 將答錯題目重新洗牌並重新產生干擾項順序
+      const retryQs = shuffle(state.wrongRecords).map(rec => ({
+        ...rec.questionObj,
+        options: shuffle(rec.questionObj.options)
+      }));
+      startGame('retry', retryQs);
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-hearts').textContent =
+        '❤️'.repeat(Math.max(0, state.hearts)) + '🖤'.repeat(Math.max(0, 3 - state.hearts));
+
+      const progressEl = document.getElementById('hud-progress');
+      if (state.mode === 'endless') {
+        progressEl.textContent = `第 ${state.qIndex + 1} 題 (無盡)`;
+      } else {
+        progressEl.textContent = `${Math.min(state.qIndex + 1, state.questions.length)} / ${state.questions.length}`;
+      }
+
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo;
+
+      const pct = Math.min(100, (state.ultCharge / 3) * 100);
+      document.getElementById('hud-ult-fill').style.width = `${pct}%`;
+      document.getElementById('hud-ult-badge').classList.toggle('hidden', state.ultCharge < 3);
+    }
+
+    function renderMonster() {
+      const m = MONSTERS[state.monsterIdx % MONSTERS.length];
+      const level = state.monsterIdx + 1;
+      document.getElementById('monster-name-text').textContent = m.name;
+      document.getElementById('monster-lv-badge').textContent = `Lv.${level}`;
+      document.getElementById('monster-hp-text').textContent = `HP ${Math.max(0, state.monsterHp)} / ${state.monsterMaxHp}`;
+      document.getElementById('monster-hp-fill').style.width = `${Math.max(0, (state.monsterHp / state.monsterMaxHp) * 100)}%`;
+
+      const wrap = document.getElementById('monster-svg-wrap');
+      wrap.classList.remove('monster-hit', 'monster-defeat');
+      wrap.innerHTML = m.svg;
+    }
+
+    function spawnFloatingDamage(text, isUlt) {
+      const stage = document.getElementById('monster-stage-box');
+      const div = document.createElement('div');
+      div.className = 'dmg-float' + (isUlt ? ' ult' : '');
+      div.textContent = text;
+      stage.appendChild(div);
+      setTimeout(() => div.remove(), 960);
+    }
+
+    function triggerUltFlash() {
+      const flash = document.createElement('div');
+      flash.className = 'ult-screen-flash';
+      flash.innerHTML = `<div class="ult-banner-text">🌟 破邪必殺技發動！</div>`;
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 960);
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      updateHUD();
+
+      const q = state.questions[state.qIndex];
+      const badge = document.getElementById('q-type-badge');
+      if (q.type === 'meaning') {
+        badge.className = 'q-type-badge type-meaning';
+        badge.textContent = '📖 詞義解釋題';
+      } else {
+        badge.className = 'q-type-badge type-context';
+        badge.textContent = '💬 生活情境挖空題';
+      }
+
+      document.getElementById('q-text').textContent = q.prompt;
+      document.getElementById('feedback-panel').classList.add('hidden');
+
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => handleAnswer(opt, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selected, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+      state.answeredCount++;
+
+      const q = state.questions[state.qIndex];
+      const allBtns = document.querySelectorAll('#options-grid .opt-btn');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.word) {
+          b.classList.add('opt-correct');
+        }
+      });
+
+      const isCorrect = selected === q.word;
+      const fbPanel = document.getElementById('feedback-panel');
+      const fbContent = document.getElementById('fb-content');
+
+      if (isCorrect) {
+        state.correctCount++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        // 判斷是否觸發破邪必殺技（已集滿 3 格能量）
+        const isUlt = state.ultCharge >= 3;
+        let dmg = 100;
+        let gainedScore = 100 + Math.min(state.combo * 10, 100);
+
+        if (isUlt) {
+          dmg = 250;
+          gainedScore += 150;
+          state.ultCharge = 0;
+          playSound('ult');
+          triggerUltFlash();
+          spawnFloatingDamage(`💥 必殺 -${dmg}!`, true);
+        } else {
+          state.ultCharge++;
+          playSound('correct');
+          spawnFloatingDamage(`-${dmg}`, false);
+        }
+
+        state.score += gainedScore;
+        state.monsterHp -= dmg;
+
+        // 怪物受擊震動動畫
+        const svgWrap = document.getElementById('monster-svg-wrap');
+        svgWrap.classList.remove('monster-hit');
+        void svgWrap.offsetWidth;
+        svgWrap.classList.add('monster-hit');
+
+        document.getElementById('monster-hp-text').textContent = `HP ${Math.max(0, state.monsterHp)} / ${state.monsterMaxHp}`;
+        document.getElementById('monster-hp-fill').style.width = `${Math.max(0, (state.monsterHp / state.monsterMaxHp) * 100)}%`;
+
+        // 怪物是否被擊敗
+        if (state.monsterHp <= 0) {
+          state.kills++;
+          setTimeout(() => {
+            playSound('defeat');
+            svgWrap.classList.add('monster-defeat');
+          }, 380);
+          setTimeout(() => {
+            state.monsterIdx++;
+            const nextM = MONSTERS[state.monsterIdx % MONSTERS.length];
+            state.monsterMaxHp = nextM.maxHp;
+            state.monsterHp = nextM.maxHp;
+            renderMonster();
+          }, 820);
+        }
+
+        fbPanel.className = 'feedback-panel fb-ok';
+        fbContent.innerHTML = `✅ 答對了！<b>${q.word}</b>：${q.meaning}${isUlt ? ' <span style="color:#b45309;font-weight:900;">（🌟 破邪必殺技暴擊！）</span>' : ''}`;
+      } else {
+        clickedBtn.classList.add('opt-wrong');
+        state.hearts--;
+        state.combo = 0;
+        state.ultCharge = 0;
+        state.wrongRecords.push({ questionObj: q, selected });
+        playSound('wrong');
+
+        fbPanel.className = 'feedback-panel fb-err';
+        fbContent.innerHTML = `❌ 答錯囉！正確答案是 <b>${q.word}</b>。<br/>📖 解釋：${q.meaning}`;
+      }
+
+      updateHUD();
+
+      const nextBtn = document.getElementById('btn-next-q');
+      const isLastQuestion = state.mode !== 'endless' && state.qIndex >= state.questions.length - 1;
+      if (state.hearts <= 0 || isLastQuestion) {
+        nextBtn.textContent = '查看結算戰績 →';
+      } else {
+        nextBtn.textContent = '下一題 →';
+      }
+      fbPanel.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      const isLastQuestion = state.mode !== 'endless' && state.qIndex >= state.questions.length - 1;
+
+      if (state.hearts <= 0 || isLastQuestion) {
+        showResultScreen();
+        return;
+      }
+
+      state.qIndex++;
+      // 無盡模式若題庫快見底，自動補充新一輪 52 題
+      if (state.mode === 'endless' && state.qIndex >= state.questions.length - 2) {
+        state.questions.push(...buildFull52Bank());
+      }
+      renderQuestion();
+    }
+
+    /**
+     * =========================================================
+     * 6. 戰後結算與錯題檢討
+     * =========================================================
+     */
+    function showResultScreen() {
+      state.screen = 'result';
+      document.getElementById('screen-battle').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+      updateGlossaryButtonState();
+
+      const acc = state.answeredCount > 0
+        ? Math.round((state.correctCount / state.answeredCount) * 100)
+        : 0;
+      const cleared = state.hearts > 0;
+
+      // 稱號評定
+      let rank = '成語見習生';
+      if (acc >= 95 && state.correctCount >= 10) rank = '👑 傳說成語大宗師';
+      else if (acc >= 85) rank = '⚔️ 黃金詞彙騎士';
+      else if (acc >= 70) rank = '🛡️ 冒險者菁英';
+      else rank = '🌱 潛力新星勇者';
+
+      document.getElementById('res-trophy').textContent = cleared ? '🏆' : '💪';
+      document.getElementById('res-rank').textContent = rank;
+      document.getElementById('res-title').textContent =
+        state.mode === 'endless' ? '無盡生存挑戰結束！' :
+        cleared ? '恭喜通關！怪物全數擊退！' : '愛心歸零，差一點就成功了！';
+      document.getElementById('res-sub').textContent =
+        cleared ? '你的成語理解力超強，繼續保持這股氣勢！' : '別氣餒，看看下方的錯題檢討，立刻按下「針對錯題再戰」雪恥吧！';
+
+      document.getElementById('stat-score').textContent = state.score;
+      document.getElementById('stat-acc').textContent = `${state.correctCount}/${state.answeredCount} (${acc}%)`;
+      document.getElementById('stat-combo').textContent = state.maxCombo;
+      document.getElementById('stat-kills').textContent = state.kills;
+
+      // 渲染錯題檢討清單
+      const reviewBox = document.getElementById('wrong-review-box');
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      const wrongList = document.getElementById('wrong-list');
+
+      if (state.wrongRecords.length > 0) {
+        document.getElementById('wrong-count-tag').textContent = `共 ${state.wrongRecords.length} 題`;
+        wrongList.innerHTML = state.wrongRecords.map((rec, i) => `
+          <div class="wrong-item">
+            <div class="wrong-q">${i + 1}. ${rec.questionObj.prompt}</div>
+            <div class="wrong-meta">
+              <span class="tag-yours">你的誤選：${rec.selected}</span>
+              <span class="tag-ans">正確成語：${rec.questionObj.word}</span>
+            </div>
+            <div class="wrong-meaning">📖 解釋：${rec.questionObj.meaning}</div>
+          </div>
+        `).join('');
+        reviewBox.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+      } else {
+        reviewBox.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+
+      if (cleared || state.correctCount >= 8) {
+        playSound('victory');
+        launchConfetti();
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#10b981', '#38bdf8', '#ef4444', '#a855f7'];
+      for (let i = 0; i < 48; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.7) + 's';
+        p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 3600);
+      }
+    }
+
+    /**
+     * =========================================================
+     * 7. 📖 26 個成語圖鑑彈窗渲染與搜尋（保證每次開啟正確顯示）
+     * =========================================================
+     */
+    function renderGlossary(keyword = '') {
+      const grid = document.getElementById('glossary-grid');
+      const countEl = document.getElementById('glossary-count');
+      if (!grid) return;
+
+      const q = keyword.trim().toLowerCase();
+      const list = IDIOMS.map((it, idx) => ({ ...it, num: idx + 1 })).filter(it => {
+        if (!q) return true;
+        return (
+          it.word.toLowerCase().includes(q) ||
+          it.meaning.toLowerCase().includes(q) ||
+          it.context.toLowerCase().includes(q) ||
+          it.tip.toLowerCase().includes(q)
+        );
+      });
+
+      if (countEl) countEl.textContent = `顯示 ${list.length} / ${IDIOMS.length} 詞`;
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:36px 12px; color:#64748b; font-size:0.95rem;">找不到符合「<b>${keyword}</b>」的成語，試試看其他關鍵字吧！</div>`;
+        return;
+      }
+
+      list.forEach(item => {
+        const exampleHtml = item.context.replace('＿＿＿＿', `<b>${item.word}</b>`);
+        const card = document.createElement('div');
+        card.className = 'g-card';
+        card.innerHTML = `
+          <div class="g-card-top">
+            <div class="g-word-wrap">
+              <span class="g-num">${item.num}</span>
+              <span class="g-word">${item.word}</span>
+            </div>
+            <span class="g-tip">${item.tip}</span>
+          </div>
+          <p class="g-meaning"><b>解釋：</b>${item.meaning}</p>
+          <p class="g-example"><b>例句：</b>${exampleHtml}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openGlossaryModal() {
+      playSound('click');
+      const searchEl = document.getElementById('glossary-search');
+      renderGlossary(searchEl ? searchEl.value : '');
+      document.getElementById('glossary-modal').classList.remove('hidden');
+    }
+
+    function closeGlossaryModal() {
+      playSound('click');
+      document.getElementById('glossary-modal').classList.add('hidden');
+    }
+
+    // 鍵盤快捷鍵：ESC 關閉圖鑑；答題後按 Enter 進下一題
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('glossary-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeGlossaryModal();
+        }
+      } else if (e.key === 'Enter' && state.screen === 'battle' && state.answered) {
+        nextQuestion();
+      }
+    });
+
+    // 啟動初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGlossary('');
+      updateGlossaryButtonState();
+    });
+  </script>
+</body>
+</html>
